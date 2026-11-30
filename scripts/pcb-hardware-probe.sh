@@ -277,7 +277,10 @@ with open(logfile, "ab", buffering=0) as logf:
         while True:
             r, _, _ = select.select([fd], [], [], 0.5)
             if r:
-                chunk = os.read(fd, 1024)
+                try:
+                    chunk = os.read(fd, 1024)
+                except BlockingIOError:
+                    continue
                 if not chunk:
                     break
                 logf.write(chunk)
